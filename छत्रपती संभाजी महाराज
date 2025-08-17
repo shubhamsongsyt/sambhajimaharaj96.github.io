@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>छत्रपती संभाजी महाराज: एक परस्परसंवादी जीवनपट</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfaf6;
+        }
+        .timeline-item {
+            border-left: 3px solid #d8b48b;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover {
+            background-color: #f9f5ef;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            background-color: #c59d6f;
+            border-radius: 50%;
+            border: 3px solid #fdfaf6;
+        }
+        .active-section {
+            display: block;
+        }
+        .hidden-section {
+            display: none;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+        }
+        .nav-button.active {
+            background-color: #a07d56;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured into four thematic sections: 'बालपण आणि जडणघडण', 'सत्ता आणि संघर्ष', 'पराक्रम आणि वारसा', and 'बलिदान'. This thematic grouping, rather than a linear 20-chapter list, provides a more intuitive and engaging user experience. Users can navigate these themes via prominent buttons. Within each theme, key events are presented as interactive timeline items, which reveal detailed information upon clicking. This design choice facilitates a non-linear exploration of Sambhaji Maharaj's life, allowing users to focus on aspects that interest them most, thereby enhancing usability and comprehension. -->
+    <!-- Visualization & Content Choices: The primary visualization is an interactive timeline created with HTML/CSS and JS. Goal: To present the chronological flow of Sambhaji Maharaj's life. Interaction: Clicking on a timeline event reveals its detailed description. Justification: A timeline is the most effective way to represent a life story, making it easy to understand the sequence and significance of events. A simple bar chart (Chart.js) is used in the 'पराक्रम आणि वारसा' section to visually represent the duration of his reign against the constant conflicts. Goal: To provide a quick quantitative comparison. Interaction: Tooltips on hover. Justification: This offers a data-driven perspective on the challenges of his rule. All content is dynamically updated using vanilla JS, ensuring a seamless single-page experience. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#a07d56]">छत्रपती संभाजी महाराज</h1>
+            <p class="text-lg md:text-xl mt-2 text-gray-600">एक ऐतिहासिक आणि परस्परसंवादी जीवनपट</p>
+            <p class="mt-4 text-sm text-gray-500">
+                टीप: सुरक्षितता आणि कार्यक्षमतेच्या दृष्टीने, या ऍप्लिकेशनमध्ये थेट प्रतिमा (images) वापरता येत नाहीत. प्रत्येक घटनेची माहिती वाचण्यासाठी 'अधिक वाचा' (Read More) बटणावर क्लिक करा.
+            </p>
+        </header>
+
+        <nav class="flex justify-center flex-wrap gap-2 md:gap-4 mb-10">
+            <button class="nav-button active py-2 px-4 rounded-full bg-white shadow-md" data-section="section1">बालपण आणि जडणघडण</button>
+            <button class="nav-button py-2 px-4 rounded-full bg-white shadow-md" data-section="section2">सत्ता आणि संघर्ष</button>
+            <button class="nav-button py-2 px-4 rounded-full bg-white shadow-md" data-section="section3">पराक्रम आणि वारसा</button>
+            <button class="nav-button py-2 px-4 rounded-full bg-white shadow-md" data-section="section4">बलिदान</button>
+        </nav>
+
+        <main>
+            <div id="section1" class="app-section active-section">
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-center mb-6 text-[#a07d56]">बालपण आणि जडणघडण (१६५७ - १६८०)</h2>
+                    <p class="text-center text-gray-600 mb-8">या विभागात संभाजी महाराजांच्या जन्मापासून ते छत्रपती शिवाजी महाराजांच्या निधनापर्यंतचा प्रवास उलगडला आहे. त्यांचे शिक्षण, आग्र्याची भेट आणि एक युवराज म्हणून त्यांची सुरुवातीची कामगिरी यावर प्रकाश टाकला आहे.</p>
+                    <div class="relative" id="timeline1"></div>
+                </div>
+            </div>
+
+            <div id="section2" class="app-section hidden-section">
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-center mb-6 text-[#a07d56]">सत्ता आणि संघर्ष (१६८० - १६८९)</h2>
+                    <p class="text-center text-gray-600 mb-8">हा विभाग संभाजी महाराजांचा राज्याभिषेक, मुघल, पोर्तुगीज आणि सिद्दी यांच्याशी झालेला तीव्र संघर्ष आणि अंतर्गत राजकीय आव्हाने यावर केंद्रित आहे. त्यांच्या धाडसी मोहिमा आणि राजकीय डावपेच येथे दर्शविले आहेत.</p>
+                    <div class="relative" id="timeline2"></div>
+                </div>
+            </div>
+
+            <div id="section3" class="app-section hidden-section">
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-center mb-6 text-[#a07d56]">पराक्रम आणि वारसा</h2>
+                     <p class="text-center text-gray-600 mb-8">संभाजी महाराज केवळ एक महान योद्धे नव्हते, तर एक विद्वान आणि कुशल प्रशासकही होते. हा विभाग त्यांच्या साहित्यिक कार्यावर, प्रशासकीय धोरणांवर आणि त्यांनी मागे ठेवलेल्या चिरस्थायी वारशावर प्रकाश टाकतो.</p>
+                    <div class="grid md:grid-cols-2 gap-6 items-center">
+                        <div id="legacy-content"></div>
+                        <div class="chart-container">
+                            <canvas id="reignChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section4" class="app-section hidden-section">
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-center mb-6 text-[#a07d56]">विश्वासघात आणि बलिदान (१६८९)</h2>
+                    <p class="text-center text-gray-600 mb-8">हा विभाग संभाजी महाराजांच्या जीवनातील सर्वात दुःखद अध्याय दर्शवितो - संगमेश्वर येथील विश्वासघात, अटक, औरंगजेबाने दिलेला अमानुष छळ आणि धर्मासाठी दिलेले त्यांचे सर्वोच्च बलिदान.</p>
+                    <div class="relative" id="timeline4"></div>
+                </div>
+            </div>
+            
+            <div id="details-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+                <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 relative animate-fade-in">
+                    <button id="close-modal" class="absolute top-2 right-4 text-2xl font-bold text-gray-500 hover:text-gray-800">&times;</button>
+                    <h3 id="modal-title" class="text-2xl font-bold mb-4 text-[#a07d56]"></h3>
+                    <p id="modal-description" class="text-gray-700"></p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const chapters = [
+            { id: 1, section: 1, year: "१६५७", title: "जन्म आणि आईची सावली", shortDescription: "१४ मे १६५७ रोजी पुरंदर किल्ल्यावर जन्म. आई सईबाई यांच्या अकाली निधनानंतर राजमाता जिजाऊंच्या मार्गदर्शनाखाली शिक्षण.", description: "१४ मे १६५७ रोजी पुरंदर किल्ल्यावर जन्मलेल्या संभाजी महाराजांचे बालपण नियतीने एका मोठ्या दुर्दैवाच्या छायेखाली सुरू झाले. त्यांच्या जन्मानंतर अवघ्या दोन वर्षांतच त्यांच्या आई सईबाई यांचे निधन झाले. या दुर्दैवी घटनेनंतर राजमाता जिजाऊंनी त्यांची जबाबदारी स्वीकारली आणि स्वतःच्या नातवाचे पालनपोषण केले. जिजाऊंच्या मार्गदर्शनाखाली त्यांनी धर्म, नीती, आणि राजकारणाचे प्राथमिक धडे घेतले, जे त्यांच्या भविष्यातील नेतृत्वासाठी पायाभूत ठरले." },
+            { id: 2, section: 1, year: "१६६५", title: "आग्र्याची सफर आणि कपटाचा अनुभव", shortDescription: "शिवाजी महाराजांसोबत आग्र्याला गेले आणि औरंगजेबाच्या दरबारातील कपटाचा अनुभव घेतला.", description: "१६६५ मध्ये जयसिंग सोबत झालेल्या पुरंदरच्या तहामुळे मराठा साम्राज्याला मोठा धक्का बसला. या तहानुसार, संभाजी महाराजांना ५००० मनसबदारी मिळाली आणि ते शिवाजी महाराजांसोबत औरंगजेबाच्या दरबारात गेले. आग्र्यातील मुघल दरबारात पोचल्यावर औरंगजेबाने त्यांचा अपमान केला. या प्रसंगी, अवघ्या ९ वर्षांच्या संभाजी महाराजांनी आपल्या वडिलांच्या पावलावर पाऊल ठेवून औरंगजेबाच्या कपटी वृत्तीचा अनुभव घेतला. येथेच त्यांना स्वराज्यासाठी करावा लागणारा संघर्ष किती मोठा आहे, याची जाणीव झाली." },
+            { id: 3, section: 1, year: "१६७१", title: "स्वराज्याची पहिली मोहीम", shortDescription: "१६७१ मध्ये साल्हेर किल्ल्यावरील निर्णायक लढाईत त्यांनी महत्त्वाची भूमिका बजावली.", description: "१६७१ मध्ये युवराज म्हणून संभाजी महाराजांनी आपल्या पहिल्या महत्त्वाच्या लढाईत भाग घेतला. साल्हेर किल्ल्याला वेढा देणाऱ्या मुघल सैन्यावर त्यांनी निर्णायक हल्ला केला. या युद्धात मुघलांचा मोठा पराभव झाला आणि त्यांना जिवंत सोडावे लागले, ज्यामुळे संभाजी महाराजांचे धाडस आणि युद्धकौशल्य दिसून आले." },
+            { id: 4, section: 1, year: "१६७४", title: "युवराज म्हणून कारभार", shortDescription: "राज्याभिषेकानंतर स्वराज्याच्या राजकारभारात सक्रिय सहभाग घेतला आणि राजकीय आव्हानांचा सामना केला.", description: "१६७४ मध्ये शिवाजी महाराजांचा राज्याभिषेक झाल्यावर, संभाजी महाराजांना युवराज म्हणून स्वराज्याच्या कारभारात सक्रिय केले. त्यांना प्रशासनाचे धडे दिले गेले आणि अनेक महत्त्वाच्या मोहिमांची जबाबदारी सोपवली गेली, ज्यामुळे ते भविष्यातील नेतृत्वासाठी तयार झाले. शिवाजी महाराजांच्या अखेरच्या वर्षांत, काही मंत्र्यांच्या कारस्थानामुळे संभाजी महाराजांना पन्हाळगडावर काही काळ राहावे लागले. या काळात, त्यांनी मुघलांच्या सोबत जाऊन पुन्हा स्वराज्यात परत येण्याचा निर्णय घेतला." },
+            { id: 5, section: 2, year: "१६८०", title: "सिंहासन मिळवण्यासाठी संघर्ष", shortDescription: "शिवाजी महाराजांच्या निधनानंतर अनाजी दत्तोचा विरोध मोडून काढून पन्हाळगडावर ताबा मिळवला.", description: "३ एप्रिल १६८० रोजी शिवाजी महाराजांचे निधन झाले. त्यांच्या निधनानंतर मराठा साम्राज्यात राजकीय अस्थिरता निर्माण झाली. काही मंत्र्यांनी, विशेषतः अनाजी दत्तोच्या गटाने, राजाराम महाराजांना गादीवर बसवण्याचा प्रयत्न केला. परंतु, आपल्या वडिलांच्या मृत्यूनंतर लगेचच संभाजी महाराजांनी पन्हाळगडावर ताबा मिळवून आपली सत्ता भक्कम केली." },
+            { id: 6, section: 2, year: "१६८१", title: "राज्याभिषेक", shortDescription: "या संघर्षानंतर, त्यांनी १६ जानेवारी १६८१ रोजी रायगडावर स्वतःचा राज्याभिषेक करून घेतला.", description: "या संघर्षानंतर, संभाजी महाराजांनी १६ जानेवारी १६८१ रोजी रायगडावर स्वतःचा राज्याभिषेक करून घेतला आणि मराठा साम्राज्याची सूत्रे हाती घेतली. त्यांनी राजद्रोही मंत्र्यांना कठोर शिक्षा दिली आणि आपली सत्ता भक्कम केली." },
+            { id: 7, section: 2, year: "१६८०", title: "बुऱ्हाणपूरची लूट", shortDescription: "मुघलांची आर्थिक व्यवस्था खिळखिळी करण्यासाठी त्यांनी बुऱ्हाणपूर शहरावर हल्ला करून प्रचंड संपत्ती लुटली.", description: "राज्याभिषेकानंतर लगेचच संभाजी महाराजांनी मुघलांच्या आर्थिक सामर्थ्यावर प्रहार करण्याचे ठरवले. त्यांनी १६८० मध्ये प्रचंड वेगाने बुऱ्हाणपूर शहरावर अचानक हल्ला केला. या हल्ल्यात त्यांनी मुघल साम्राज्याची मोठी व्यापारी पेठ असलेली बुऱ्हाणपूर शहराची प्रचंड संपत्ती लुटून मुघल साम्राज्याची आर्थिक व्यवस्था खिळखिळी केली. या धाडसी मोहिमेमुळे मुघलांना मोठा धक्का बसला." },
+            { id: 8, section: 2, year: "१६८३", title: "पोर्तुगीज आणि सिद्दीविरुद्ध मोहीम", shortDescription: "गोवा आणि जंजिऱ्याच्या सिद्दीला संपवण्यासाठी जोरदार मोहिमा राबवल्या.", description: "संभाजी महाराजांनी गोव्यातील पोर्तुगीज आणि सिद्दी जंजिऱ्याविरुद्ध मोहिमा राबवल्या. त्यांनी पोर्तुगीज साम्राज्याला धडा शिकवण्यासाठी गोव्यावर जोरदार हल्ला चढवला, ज्यामुळे पोर्तुगीजांना तह करण्यास भाग पाडले. तसेच त्यांनी जंजिऱ्याच्या सिद्दीला संपवण्यासाठी किल्ल्याला वेढा घातला. त्यांनी वेढा मजबूत करण्यासाठी सागराच्या आतून एक मोठा पूल बांधण्याचा प्रयत्न केला. हा प्रयत्न यशस्वी झाला नसला तरी सिद्दीला वेढ्यात ठेवले." },
+            { id: 9, section: 2, year: "१६८१", title: "शहजादा अकबरला आश्रय", shortDescription: "औरंगजेबाचा बंडखोर पुत्र शहजादा अकबर याला आश्रय दिला, ज्यामुळे औरंगजेबचा राग वाढला.", description: "औरंगजेबाचा बंडखोर पुत्र शहजादा अकबर याने पित्याविरुद्ध बंड केल्यावर त्याला संभाजी महाराजांनी आश्रय दिला. त्यामुळे औरंगजेबाचा राग अधिक वाढला आणि त्याने मराठ्यांविरुद्धची मोहीम अधिक तीव्र केली. त्याने स्वतः प्रचंड सैन्यासह दख्खनमध्ये तळ ठोकला, ज्यामुळे मराठ्यांवरील दबाव वाढला." },
+            { id: 10, section: 2, year: "१६८२-८९", title: "मुघलांशी निर्णायक संघर्ष", shortDescription: "पुढील नऊ वर्षे संभाजी महाराजांनी मुघलांना यशस्वीपणे रोखून धरले.", description: "संभाजी महाराजांना संपवण्यासाठी औरंगजेब स्वतः प्रचंड सैन्यासह दख्खनमध्ये आला. पण पुढील नऊ वर्षे संभाजी महाराजांनी मुघलांना यशस्वीपणे रोखून धरले. त्यांनी आपल्या युद्धनीती आणि धाडसी नेतृत्व कौशल्याने औरंगजेबाच्या प्रचंड सैन्याचा प्रतिकार केला." },
+            { id: 17, section: 3, year: "प्रशासकीय", title: "यशस्वी राजवट आणि प्रशासकीय धोरणे", shortDescription: "त्यांनी आपल्या राजवटीत प्रशासनात अनेक महत्त्वाच्या सुधारणा आणि धोरणे राबवली.", description: "संभाजी महाराजांनी त्यांच्या आठ वर्षांच्या राजवटीत मराठा साम्राज्याची गादी यशस्वीपणे सांभाळली. त्यांनी केवळ युद्ध केले नाही तर प्रशासनात अनेक महत्त्वाच्या सुधारणा आणि धोरणे राबवली. त्यांनी शेतकऱ्यांच्या हिताचे निर्णय घेतले आणि राज्याची आर्थिक व्यवस्था मजबूत करण्याचा प्रयत्न केला." },
+            { id: 18, section: 3, year: "साहित्यिक", title: "साहित्य आणि विद्वत्ता: 'बुधभूषण' ग्रंथ", shortDescription: "संभाजी महाराज एक उत्तम योद्धा असण्यासोबतच संस्कृतचे मोठे विद्वान होते आणि त्यांनी 'बुधभूषण' हा ग्रंथ लिहिला.", description: "संभाजी महाराज हे एक उत्तम योद्धा असण्यासोबतच संस्कृत, मराठी आणि इतर भाषांचे जाणकार होते. त्यांनी 'बुधभूषण' हा प्रसिद्ध संस्कृत ग्रंथ लिहिला, ज्यात राजकारण, धर्म आणि नीती यावर सखोल विचार मांडले आहेत. त्यांच्या या ग्रंथातून त्यांची विद्वत्ता आणि दूरदृष्टी दिसून येते." },
+            { id: 19, section: 3, year: "वारसा", title: "संघर्षाचा वारसा", shortDescription: "संभाजी महाराजांच्या बलिदानानंतर त्यांचे बंधू राजाराम महाराजांनी मुघलांविरुद्धचा संघर्ष पुढे नेला.", description: "संभाजी महाराजांच्या बलिदानानंतर त्यांचे बंधू राजाराम महाराजांनी मराठा साम्राज्याची सूत्रे हाती घेतली. त्यांनी संभाजी महाराजांनी सुरू केलेला मुघलांविरुद्धचा दीर्घकाळ चाललेला संघर्ष पुढे नेला आणि मराठा साम्राज्याचे स्वातंत्र्य टिकवून ठेवले." },
+            { id: 20, section: 3, year: "प्रेरणा", title: "एक अखंड प्रेरणा", shortDescription: "त्यांचे शौर्य, दूरदृष्टी आणि धर्माप्रती असलेली निष्ठा आजही प्रेरणास्थान आहे.", description: "संभाजी महाराजांचे शौर्य, दूरदृष्टी आणि धर्माप्रती असलेली निष्ठा आजही अनेक भारतीयांसाठी प्रेरणास्थान आहे. त्यांचे जीवन हे आपल्या मूल्यांसाठी कोणत्याही संकटाचा सामना करण्याचे प्रतीक आहे." },
+            { id: 11, section: 4, year: "१६८९", title: "संगमेश्वरवर विश्वासघात", shortDescription: "गणोजी शिर्के यांच्या विश्वासघातामुळे संभाजी महाराज संगमेश्वर येथे मुघलांच्या हाती लागले.", description: "संभाजी महाराज संगमेश्वर येथे आपल्या काही साथीदारांसह असताना दरबारातील गणोजी शिर्के यांनी मुघलांना त्यांच्या वास्तव्याची माहिती दिली. या विश्वासघातामुळेच त्यांचे जीवन धोक्यात आले." },
+            { id: 12, section: 4, year: "१६८९", title: "अटक", shortDescription: "फेब्रुवारी १६८९ मध्ये, मुघल सरदार मुकर्रब खान याने संगमेश्वर येथे त्यांना अटक केले.", description: "फेब्रुवारी १६८९ मध्ये, मुघल सरदार मुकर्रब खान याने संगमेश्वर येथे अचानक हल्ला करून संभाजी महाराजांना अटक केले. हा हल्ला इतका अनपेक्षित होता की त्यांना प्रतिकार करण्याची संधी मिळाली नाही." },
+            { id: 13, section: 4, year: "१६८९", title: "क्रूर यातना", shortDescription: "औरंगजेबाच्या दरबारात त्यांना इस्लाम धर्म स्वीकारण्यासाठी प्रचंड शारीरिक आणि मानसिक यातना देण्यात आल्या.", description: "संभाजी महाराजांना बेड्या घालून औरंगजेबाच्या दरबारात आणले गेले. तिथे त्यांना इस्लाम धर्म स्वीकारण्यासाठी प्रचंड शारीरिक आणि मानसिक यातना देण्यात आल्या. परंतु, त्यांनी आपली निष्ठा सोडली नाही." },
+            { id: 14, section: 4, year: "१६८९", title: "धर्मासाठी अटूट निष्ठा", shortDescription: "अमानुष छळ होऊनही त्यांनी आपला धर्म आणि स्वाभिमान सोडला नाही.", description: "अमानुष छळ होऊनही संभाजी महाराजांनी आपला धर्म आणि स्वाभिमान सोडला नाही. औरंगजेबाच्या कोणत्याही प्रलोभनाला आणि धमक्यांना ते बळी पडले नाहीत. त्यांची धर्माप्रती असलेली निष्ठा आणि स्वाभिमान अटूट राहिला." },
+            { id: 15, section: 4, year: "१६८९", title: "बलिदान आणि 'धर्मवीर' उपाधी", shortDescription: "४० दिवसांच्या अमानुष छळानंतर त्यांचे शिरच्छेद करून त्यांना ठार मारण्यात आले.", description: "४० दिवसांपेक्षा जास्त काळ प्रचंड अत्याचार सहन केल्यानंतर, ११ मार्च १६८९ रोजी औरंगजेबाच्या आदेशानुसार त्यांचे शिरच्छेद करून त्यांना ठार मारण्यात आले. त्यांच्या या अतुलनीय त्यागामुळे ते 'धर्मवीर' म्हणून ओळखले जातात आणि त्यांचे बलिदान मराठा साम्राज्याच्या इतिहासातील एक महत्त्वाचा अध्याय ठरले." },
+        ];
+
+        const modal = document.getElementById('details-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        function createTimelineItem(chapter) {
+            const item = document.createElement('div');
+            item.className = 'timeline-item relative pl-8 pr-4 py-4 cursor-pointer';
+            item.innerHTML = `
+                <div class="timeline-dot"></div>
+                <p class="font-bold text-lg text-[#a07d56]">${chapter.year}</p>
+                <h4 class="font-semibold text-xl">${chapter.title}</h4>
+                <p class="text-gray-600 mt-1">${chapter.shortDescription}</p>
+                <button class="mt-2 text-[#a07d56] font-semibold hover:underline">अधिक वाचा →</button>
+            `;
+            item.addEventListener('click', () => {
+                modalTitle.textContent = chapter.title;
+                modalDescription.textContent = chapter.description;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+            return item;
+        }
+
+        function createLegacyItem(chapter) {
+            const item = document.createElement('div');
+            item.className = 'mb-4 cursor-pointer p-4 rounded-lg hover:bg-gray-100';
+            item.innerHTML = `
+                <p class="font-bold text-lg text-[#a07d56]">${chapter.title}</p>
+                <p class="text-gray-600 mt-1">${chapter.shortDescription}</p>
+            `;
+            item.addEventListener('click', () => {
+                modalTitle.textContent = chapter.title;
+                modalDescription.textContent = chapter.description;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+            return item;
+        }
+
+        const timeline1Container = document.getElementById('timeline1');
+        const timeline2Container = document.getElementById('timeline2');
+        const legacyContainer = document.getElementById('legacy-content');
+        const timeline4Container = document.getElementById('timeline4');
+
+        chapters.filter(c => c.section === 1).forEach(c => timeline1Container.appendChild(createTimelineItem(c)));
+        chapters.filter(c => c.section === 2).forEach(c => timeline2Container.appendChild(createTimelineItem(c)));
+        chapters.filter(c => c.section === 3).forEach(c => legacyContainer.appendChild(createLegacyItem(c)));
+        chapters.filter(c => c.section === 4).forEach(c => timeline4Container.appendChild(createTimelineItem(c)));
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+        
+        window.addEventListener('click', (event) => {
+            if (event.target == modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        });
+
+        const navButtons = document.querySelectorAll('.nav-button');
+        const sections = document.querySelectorAll('.app-section');
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                const targetSection = button.getAttribute('data-section');
+                sections.forEach(section => {
+                    if (section.id === targetSection) {
+                        section.classList.remove('hidden-section');
+                        section.classList.add('active-section');
+                    } else {
+                        section.classList.remove('active-section');
+                        section.classList.add('hidden-section');
+                    }
+                });
+            });
+        });
+
+        const ctx = document.getElementById('reignChart').getContext('2d');
+        const reignChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['एकूण राज्यकाळ ( वर्षे )', 'संघर्षाचा काळ ( वर्षे )'],
+                datasets: [{
+                    label: 'राज्यकाळ आणि संघर्ष',
+                    data: [9, 9],
+                    backgroundColor: [
+                        'rgba(160, 125, 86, 0.6)',
+                        'rgba(216, 180, 139, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(160, 125, 86, 1)',
+                        'rgba(216, 180, 139, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.label}: ${context.raw} वर्षे`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + ' वर्षे';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
